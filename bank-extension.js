@@ -19,6 +19,15 @@ const BOOK_PAGES={
   "蠕变":214,"初生蠕变":214,"稳态蠕变":214,"加速蠕变":214,"蠕变极限":218,
   "持久强度":218,"应力松弛":218,"扩散蠕变":215,"晶界滑动蠕变":215,"位错蠕变":215
 };
+const FOCUS_TERMS=new Set([
+"比例极限","弹性极限","屈服强度","抗拉强度","弹性模量","泊松比","扭转试验","维氏硬度","复合材料","混合法则","纯剪切",
+"弹性变形","塑性变形","滑移","孪生","位错","刃型位错","螺型位错","柏氏矢量","包辛格效应","弹性后效","弹性比功","加工硬化","形变强化","位错塞积",
+"细晶强化","Hall–Petch 关系","沉淀强化","Orowan 绕过机制","切过机制","第二相强化","相变增韧","纤维增韧","陶瓷基复合材料",
+"韧性断裂","脆性断裂","穿晶断裂","沿晶断裂","解理断裂","微孔聚合断裂","杯锥状断口","纤维区","放射区","剪切唇","韧脆转变温度","裂纹失稳扩展","断口分析",
+"疲劳破坏","疲劳极限","S–N 曲线","循环特征","疲劳裂纹源","驻留滑移带","疲劳辉纹","海滩条纹","Paris 定律","裂纹扩展速率","疲劳裂纹扩展门槛值","低周疲劳","高周疲劳","应力幅",
+"蠕变","初生蠕变","稳态蠕变","加速蠕变","蠕变极限","持久强度","应力松弛"
+]);
+function questionPriority(q){const hay=(q.q||"")+" "+(q.answer||"")+" "+(q.tag||"");return Array.from(FOCUS_TERMS).some(x=>hay.includes(x))||hay.includes("Paris")?"重点":"次重点";}
 function textbookPage(q){
   if(q.bookPage)return q.bookPage;
   const hay=(q.q||"")+" "+(q.answer||"")+" "+(q.tag||"");
@@ -26,7 +35,7 @@ function textbookPage(q){
   const name=names.find(x=>hay.includes(x)) || (hay.includes("Paris")?"Paris 定律":null) || (hay.includes("杨氏模量")?"弹性模量":null) || (hay.includes("胡克定律")?"弹性模量":null);
   return name?BOOK_PAGES[name]:null;
 }
-window.BANK.forEach(q=>{q.source=q.source||"仿题";q.bookPage=textbookPage(q)});
+window.BANK.forEach(q=>{q.source=q.source||"仿题";q.bookPage=textbookPage(q);q.priority=questionPriority(q)});
 CONCEPTS.forEach(([ch,term,definition,blank],i)=>{
   const peers=CONCEPTS.filter(x=>x[0]===ch&&x[1]!==term).map(x=>x[1]);
   const distractors=[];
@@ -36,7 +45,7 @@ CONCEPTS.forEach(([ch,term,definition,blank],i)=>{
   const id="clean"+String(i+1).padStart(3,"0"), page=BOOK_PAGES[term]||null;
   const lead={"静载荷性能":"拉伸或硬度试验中，","材料变形":"晶体受力时，","强化与韧化":"材料强化过程中，","断裂":"在断口分析中，","疲劳":"循环载荷作用下，","应力腐蚀与氢脆":"材料处在腐蚀环境并承受应力时，","高温变形":"材料在高温长期受力时，","复合材料":"连续纤维复合材料受力时，"}[ch]||"材料力学性能分析中，";
   const prompt=lead+definition+" 这描述的是哪一个概念？";
-  const base={ch,tag:term,source:"仿题",bookPage:page};
+  const base={ch,tag:term,source:"仿题",bookPage:page,priority:FOCUS_TERMS.has(term)?"重点":"次重点"};
   window.BANK.push(
     {...base,id:id+"a",family:id+"a",type:"选择题",q:prompt,opts,ans:opts.indexOf(term),answer:term,ex:"对应概念是“"+term+"”。"+definition},
     {...base,id:id+"b",family:id+"b",type:"填空题",q:blank,answer:term,ex:"应填“"+term+"”。"+definition}
