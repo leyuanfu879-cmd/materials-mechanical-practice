@@ -34,3 +34,5 @@
 @media(max-width:900px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.priority-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.content{padding:24px 16px 52px}.page-title h1{font-size:clamp(29px,8vw,38px);line-height:1.25}.priority-card{padding:16px}.priority-card h3{font-size:17px}.formula-note{overflow-wrap:anywhere}.make-paper-row{flex-wrap:wrap;align-items:center}.make-paper-row .hint{flex-basis:100%;margin-left:46px}}
 
+.priority-badge{display:inline-flex;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}.priority-badge.high{background:#fff2dd;color:#9a5a00}.priority-badge.medium{background:#edf1f6;color:#586579}.question-meta{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+
