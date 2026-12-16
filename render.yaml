@@ -6,8 +6,8 @@ services:
     region: singapore
     plan: free
     buildCommand: npm ci --ignore-scripts
-    startCommand: node server.mjs
-    autoDeployTrigger: "off"
+    startCommand: node ./server.mjs
+    autoDeployTrigger: commit
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION

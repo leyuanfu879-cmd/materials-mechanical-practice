@@ -4,19 +4,24 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#172b46;font:16px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}main{width:min(100% - 32px,510px);margin:clamp(30px,12vh,140px) auto 50px}header{font-size:19px;font-weight:700;display:flex;align-items:center;gap:12px;margin:0 0 23px}svg{width:40px;height:40px}section,article{border:1px solid #dde6f3;background:white;border-radius:20px;padding:clamp(21px,5vw,36px);box-shadow:0 12px 34px #23468109}h1{font-size:26px;margin:0 0 8px}p{margin:0 0 22px;color:#506580}input,button{border:1px solid #c9d6e8;border-radius:10px;font:inherit;padding:12px 14px;width:100%;background:white;color:inherit}button{cursor:pointer}button:disabled{opacity:.65}input{margin:7px 0 18px;min-width:0}input:focus{outline:3px solid #dceaff;border-color:#2456c5}button.primary{background:#2456c5;border-color:#2456c5;color:white;font-weight:600}#message{color:#a43d22;margin:14px 0 0;overflow-wrap:anywhere}#message:empty{margin:0}footer{padding:19px 6px;font-size:14px;color:#526580}a{color:#2456c5}#manager{margin-top:16px}article{padding:20px;margin-top:12px}article div{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}article div+div{border-top:1px solid #e2eaf6;margin-top:12px;padding-top:12px;font-size:14px}article button{font-size:14px;width:auto;padding:7px 12px;color:#2456c5}small{font-size:14px;color:#526580}#newcode{display:block;overflow-wrap:anywhere;padding:10px 0;color:#095e4f}
 details,#assist{border-top:1px solid #dce5f0;margin-top:20px;padding-top:16px}summary{cursor:pointer;font-weight:600;color:#2153ad}details p,#assist p{font-size:14px;margin:10px 0}details b{display:block;margin-top:20px}textarea{width:100%;font:14px/1.45 monospace;border:1px solid #bccbe0;border-radius:9px;padding:10px;resize:vertical;height:86px;margin:10px 0;overflow-wrap:anywhere}h2{font-size:20px;margin:0}#feedback,#reason{color:#96411d;font-size:15px;margin-top:8px}#offline button,#assist button{font-size:15px}#offline[open] summary{color:#223956}button[data-copy]{color:#214ea8;border-color:#bacfeb}</style></head>
 <body><main><header><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2456c5"/><path fill="none" stroke="white" stroke-width="2" d="M8 25l12-7 12 7-12 7zM8 19l12-7 12 7M8 13l12-7 12 7"/></svg>材料力学与工程力学</header>
-<section><h1 id="heading">测试镜像 · 激活当前终端</h1><p id="intro">仅供测试，请使用测试码。主站无需激活。常用的手机和电脑各绑定一次，以后打开自动验证。</p>
+<section><h1 id="heading">激活当前终端</h1><p id="intro">输入原激活码即可开始刷题。常用的手机和电脑各绑定一次，以后打开自动验证。</p>
 <form id="gate"><label id="prompt" for="value">激活码</label><input id="value" required maxlength="100" placeholder="粘贴管理员发给你的激活码" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="primary" id="submit">激活并开始刷题</button></form>
-<div id="message" role="status" aria-live="polite"></div></section><footer>限两台浏览器。请用常用浏览器打开，避免使用无痕模式。<br><a href="https://leyuanfu879-cmd.github.io/materials-mechanical-practice/practice.html">前往免激活主站</a></footer></main>
+<div id="message" role="status" aria-live="polite"></div><div id="tools" hidden><button id="issue">生成新激活码</button><strong id="newcode"></strong><button id="refresh">刷新绑定列表</button></div></section><div id="manager"></div><footer id="foot">每码限两台浏览器。请避免无痕模式。<p><a href="#manage">管理员入口</a></p></footer></main>
 <script>
 (async()=>{
-const endpoints=[location.origin]
+const gh=location.origin==='https://leyuanfu879-cmd.github.io'
+const endpoints=[gh?'https://mechanics-trial-879.onrender.com':location.origin]
+const admin=location.hash==='#manage'
+let owner=''
+window.onhashchange=()=>{if(admin!==(location.hash==='#manage'))location.reload()}
+if(gh&&'serviceWorker' in navigator)navigator.serviceWorker.register('./offline-sw.js',{updateViaCache:'none'}).catch(()=>{})
 let keys,offset=0,api
 const el=id=>document.getElementById(id),msg=t=>el('message').textContent=t
-const storage='trial.license',enc=new TextEncoder()
+const storage=gh?'mechanics.license':'trial.license',enc=new TextEncoder()
 
 function vault(name='pair',algo={name:'ECDSA',namedCurve:'P-256'},uses=['sign','verify']){
  return new Promise((ok,no)=>{
- const op=indexedDB.open('trial.browser',1)
+ const op=indexedDB.open(gh?'mechanics.browser':'trial.browser',1)
  op.onupgradeneeded=()=>op.result.createObjectStore('identity')
  op.onerror=()=>no(Error('请允许此网站存储数据后重试。'))
  op.onsuccess=async()=>{
@@ -66,7 +71,7 @@ async function verify(id,code,load=false){
  let last
  for(const url of endpoints){
   try{
-   const clock=await timed(url+'/time',{cache:'no-store',credentials:'omit'},8000)
+   const clock=await timed(url+'/time',{cache:'no-store',credentials:'omit'},65000)
    const now=(await clock.json()).time
    if(!Number.isFinite(now))continue
    offset=now-Date.now()
@@ -90,10 +95,55 @@ async function start(v){
  window.mechanicsGrant=info
  window.mechanicsCheck=async()=>{try{return Object.assign(info,await verify(id))}catch(e){if(e.denied)localStorage.removeItem(storage);throw e}}
  const html=info.page;delete info.page
- document.open();document.write(html);document.close()
+ window.onhashchange=null;document.open();document.write(html);document.close()
  }catch(e){msg(e.message);el('submit').disabled=false}
 }
-el('gate').onsubmit=e=>{e.preventDefault();start(el('value').value.trim())}
-try{if(localStorage.getItem(storage))await start()}catch{msg('请允许浏览器保存终端信息。')}
+const report=e=>msg(e.message)
+async function request(body){
+ const r=await timed(endpoints[0]+'/access',{method:'POST',credentials:'omit',cache:'no-store',body:JSON.stringify(body)},65000)
+ const d=await r.json();if(!r.ok)throw Error(d.error||'服务暂不可用');return d
+}
+function manage(task,fields={}){return request({action:'admin',owner,task,...fields})}
+function node(name,text,parent){let out=document.createElement(name);out.textContent=text;parent.appendChild(out);return out}
+async function showList(){
+ const data=await manage('list')
+ el('gate').hidden=true;el('tools').hidden=false;el('manager').replaceChildren();msg('')
+ el('intro').textContent='解绑可释放一个名额。停用或解绑在下次联网验证时生效，新码请及时保存。'
+ const groups=new Map()
+ for(const row of data.rows){if(!groups.has(row.id))groups.set(row.id,[]);if(row.slot)groups.get(row.id).push(row)}
+ for(const row of data.rows){
+  const {id,label,blocked}=row,items=groups.get(id)
+  if(!items)continue
+  groups.delete(id)
+  const box=node('article','',el('manager')),line=node('div','',box)
+  node('b','编号 '+label+' · '+(blocked?'已停用':'已绑定 '+items.length+' 台'),line)
+  const action=(title,task,fields,holder)=>{node('button',title,holder).onclick=async()=>{
+   if(!confirm('确认'+title+'？'))return
+   try{await manage(task,{id,...fields});await showList()}catch(e){alert(e.message)}
+  }}
+  action(blocked?'启用':'停用',blocked?'enable':'block',{},line)
+  for(const d of items){
+   const r=node('div','',box)
+   node('span',d.slot+'　'+d.nickname+'　'+(d.created?new Date(d.created).toLocaleDateString('zh-CN'):''),r)
+   action('解绑终端 '+d.slot,'remove',{device:d.device,slot:d.slot},r)
+  }
+ }
+}
+el('gate').onsubmit=async e=>{e.preventDefault();const v=el('value').value.trim();if(!v)return
+ if(!admin)return start(v)
+ owner=v;el('value').value=''
+ try{await showList()}catch(e){owner='';report(e)}
+}
+if(admin){
+ el('heading').textContent='终端管理';el('intro').textContent='使用私人授权清单中的管理密钥查看绑定。'
+ el('prompt').textContent='管理密钥';el('value').type='password';el('value').placeholder='输入管理密钥';el('submit').textContent='进入管理'
+ el('foot').innerHTML='<a href="#">退出管理，返回刷题</a>'
+ el('refresh').onclick=()=>showList().catch(report);el('issue').onclick=async()=>{
+  if(el('newcode').textContent&&!confirm('上一个激活码已保存好了吗？'))return
+  try{const data=await manage('create');el('newcode').textContent='请保存新码，编号是末 6 位。 '+data.issued;await showList()}catch(e){report(e)}
+ }
+}else{
+ try{if(localStorage.getItem(storage))await start()}catch{msg('请允许保存站点数据。')}
+}
 })()
 </script></body></html>
