@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: mechanics-trial-879
+    runtime: node
+    branch: render-trial
+    region: singapore
+    plan: free
+    buildCommand: npm ci --ignore-scripts
+    startCommand: node server.mjs
+    autoDeployTrigger: "off"
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24.18.0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mechanics-trial-db-879
+          property: connectionString
+databases:
+  - name: mechanics-trial-db-879
+    region: singapore
+    plan: free
+    ipAllowList: []
