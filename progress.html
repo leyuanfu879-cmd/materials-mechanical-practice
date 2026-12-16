@@ -94,6 +94,53 @@ button.listen{display:inline-block;background:#f0f5ff;color:#1d51ab;border:1px s
 .wordformula{font:500 20px/1.8 Cambria,serif;margin:13px 0 5px}
 @media(max-width:600px){.primer summary small{display:block;margin:5px 0 0 17px}.worddialog{padding:18px}.wordheading{gap:10px}.wordline{gap:10px}.wordformula{font-size:18px}.wordline>b{font-size:18px}}
 
+.map-group{margin:16px 0 18px;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-width:0;white-space:normal}
+.map-switch{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.map-switch button{border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:14px;background:var(--w);color:var(--ink);font-weight:550}
+.map-switch button[aria-pressed=true]{border-color:var(--p);color:var(--p);background:var(--tint)}
+.flowmap[hidden]{display:none!important}
+.spreadmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.spreadmap .flowmap:only-child,.spreadmap .flowmap:nth-child(odd):last-child{grid-column:1/-1}
+.flowmap{min-width:0;background:var(--w);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mapheading{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:10px 16px;font-size:15px;color:var(--ink);background:var(--tint);flex-wrap:wrap}
+.mapheading small,.map-tag small,.keypair small,.map-hint{display:block;font-size:14px;font-weight:450;line-height:1.55;color:var(--g);margin:0}
+.mapheading small{font-size:13px}
+.map-hint{margin:9px 0 0}
+.map-host{margin:16px 14px;position:relative;max-width:560px;margin-inline:auto;width:calc(100% - 28px);min-width:0}
+.map-eq{font:500 25px/1.44 Cambria,"Times New Roman","Microsoft YaHei",serif;color:var(--p);text-align:center;overflow-x:auto;white-space:nowrap;letter-spacing:.02em;scrollbar-width:thin}
+.map-eq button.glyph{font:inherit;text-decoration:none;white-space:nowrap;padding:0 1px;vertical-align:baseline;color:inherit}
+.map-eq .frac{font-size:1em;line-height:1.26;margin:5px .2em}
+.map-eq .frac>span{padding:2px .19em}
+.map-tag,.map-lines{display:none}
+.traced .map-eq{overflow:visible}
+.traced .map-top,.traced .map-btm{display:flex;justify-content:space-evenly;gap:6px;align-items:flex-end}
+.traced .map-top:not(:empty){margin-bottom:36px}
+.traced .map-btm:not(:empty){margin-top:36px;align-items:flex-start}
+.traced .map-tag{display:block;flex:1 1 0;min-width:0;text-align:center;line-height:1.42;max-width:215px}
+.map-tag b,.keypair strong{font-size:15px;font-weight:600;color:var(--ink);text-wrap:balance}
+.map-tag small,.keypair small{color:var(--ok);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.traced .map-lines{display:block;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible;stroke:var(--p);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none;opacity:.8}
+.traced .map-key{display:none}
+.map-key{margin-top:12px}
+.keypair{display:grid;align-items:center;grid-template-columns:minmax(44px,auto) 30px 1fr auto;gap:10px;border-top:1px solid var(--line);padding:9px 0}
+.keypair b{font:600 20px Cambria,serif;color:var(--p);text-align:center}
+.keypair svg{width:100%;color:var(--p)}
+.keypair small{max-width:106px;text-align:right}
+.worddialog .keypair{grid-template-columns:auto 36px 1fr auto;margin:12px 0;padding:15px 0;border-bottom:1px solid var(--line)}
+.worddialog .keypair b{font-size:27px}
+.worddialog .wordheading{margin:12px 0;font-size:15px}
+.worddialog .wordheading strong{font-size:16px}
+.worddialog .wordunit{color:var(--g)}
+@media(max-width:600px){.map-host{width:calc(100% - 18px);margin-block:14px}.mapheading{padding:9px 12px}.map-eq{font-size:22px}.mapheading small{font-size:12px}.keypair{grid-template-columns:auto 24px 1fr auto;gap:7px}.keypair b{min-width:35px}.map-tag b,.keypair strong{font-size:14px}.keypair small{max-width:86px}.map-switch button{font-size:14px;padding:8px 9px}.worddialog .keypair{grid-template-columns:auto 25px 1fr auto}}
+
+.map-tag small,.keypair small{font-size:13px;line-height:1.6;text-wrap:balance}
+.map-tag small{margin:3px 0 0}
+.keypair small{max-width:143px;white-space:normal;text-align:right}
+.termNames{margin:10px 0 16px}
+.map-eq{font-size:27px}
+@media(max-width:600px){.map-eq{font-size:24px}.map-eq.wide-eq{font-size:20px}.keypair small{max-width:90px}.map-tag small{font-size:12.5px}}
+@media(max-width:355px){.map-eq.wide-eq{font-size:17px}.map-eq.wide-eq button.glyph{padding-inline:0}.keypair small{max-width:75px}.keypair{gap:5px}.keypair strong{font-size:14px}.map-tag small{font-size:12px}}
+
 </style>
 <body><header><div class="wrap"><div class="between top"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#2456c5"/><path d="M7 24L18 10L23 24L33 10M7 30H33" fill="none" stroke="white" stroke-width="3.3"/><circle cx="18" cy="10" r="3" fill="#ffcb83"/></svg>材料力学与工程力学</div><div class="row"><div class="switch" id="switcher"></div><button onclick="theme()" id="theme"></button></div></div><nav id="nav"></nav></div></header><div id="notice"></div><main id="main"></main><dialog id="dlg"></dialog><button class="jump" onclick="window.scrollTo(0,0)" aria-label="返回顶部" hidden>↑</button>
 <script>
@@ -258,8 +305,8 @@ function renderStudy(){
  for(let o of rows){
  let n=notes[o.k],k=o.k,a=qs.filter(x=>x.k===k)
  let action=`<button class="link" onclick="go(1,{k:'${k}'})">练习此考点 · ${a.length} 题</button>`
- if(view===2){result+=`<div class="term"><div class="between"><b>${readMath(o.t,k)}</b><button class="link" onclick="detail('${k}')">查看原理</button></div><p>${readMath(o.d,k)}</p></div>`;continue}
- let content=view===3?originals(k)+'<button class="link" onclick="detail(&quot;'+k+'&quot;)">查看概念与推导</button>':view===1?`<div class="equation">${o.f.split(/　+/).map(s=>'<span>'+readMath(s,k,equations.indexOf(o))+'</span>').join('')}</div><p>${readMath(o.d,k,equations.indexOf(o))}</p>${reading(o)}<div class="example"><strong>代入示例</strong><span>${readMath(o.example,k,equations.indexOf(o))}</span></div>`:
+ if(view===2){result+=`<div class="term"><div class="between"><b>${readMath(o.t,k)}</b><button class="link" onclick="detail('${k}')">查看原理</button></div><p>${readMath(o.d,k)}</p>${moreNames(k,o.d)}</div>`;continue}
+ let content=view===3?originals(k)+'<button class="link" onclick="detail(&quot;'+k+'&quot;)">查看概念与推导</button>':view===1?`${mapsFor([o])}<p>${readMath(o.d,k,equations.indexOf(o))}</p>${reading(o)}<div class="example"><strong>代入示例</strong><span>${readMath(o.example,k,equations.indexOf(o))}</span></div>`:
  `<p>${readMath(n.rule,k)}</p>${termReading(n,k)}${chart(k)}<details><summary>查看教材与课件原图 · ${sources[k].length} 张</summary>${originals(k)}</details><p class="rule">💡 ${readMath(n.tip,k)}</p>${n.terms.length?'<details><summary>相关概念 · '+n.terms.length+' 个</summary>'+n.terms.map(([t,d])=>'<p><b>'+readMath(t,k)+'</b>　'+readMath(d,k)+'</p>').join('')+'</details>':''}
  ${equations.some(x=>x.k===k)?'<button class="link" onclick="learn(1,'+ch+',notes[&quot;'+k+'&quot;].title)">重点公式与例题</button>':''}`
  result+=`<section class="lesson"><div class="row">${tag(cn[ch])}${tag(a[0]?.priority||'重点')}</div><h2>${fmt(o.t)}</h2>${content}<div class="between lessonfoot"><small>${reference(n)}</small>${action}</div></section>`
@@ -352,7 +399,7 @@ function scanSymbols(s,k,i=-1){
 function readMath(s,k,i=-1){
  if(!s)return ''
  const {rows,end}=scanSymbols(s,k,i)
- return (rows.map(({before,t,a})=>esc(before)+'<button type="button" class="glyph" data-read="'+esc(a[0])+'" data-why="'+esc(a[1])+'" data-unit="'+esc(a[2]||'')+'" aria-label="'+esc(t+'，'+a[0]+'，查看解释')+'" title="'+esc(a[0]+' · '+a[1])+'" onclick="wordPop(this)">'+esc(t)+'</button>').join('')+esc(end)).replace(/\[([^\[\]|]+)\|([^\[\]|]+)\]/g,'<span class="frac"><span>$1</span><span>$2</span></span>')
+ return (rows.map(({before,t,a})=>esc(before)+'<button type="button" class="glyph" '+quantityAttrs(t,k,i,a)+' data-read="'+esc(a[0])+'" data-why="'+esc(a[1])+'" data-unit="'+esc(a[2]||'')+'" aria-label="'+esc(t+'，'+a[0]+'，查看解释')+'" title="'+esc(a[0]+' · '+a[1])+'" onclick="wordPop(this)">'+esc(t)+'</button>').join('')+esc(end)).replace(/\[([^\[\]|]+)\|([^\[\]|]+)\]/g,'<span class="frac"><span>$1</span><span>$2</span></span>')
 }
 function soundLabel(s){
  return '<button type="button" class="listen" data-say="'+esc(s)+'" onclick="pronounce(this)">听读音</button>'
@@ -378,10 +425,12 @@ function pronounce(btn){
  window.speechSynthesis.speak(speech)
 }
 function wordPop(el){
- const {read,why,unit}=el.dataset
+ const {read,why,unit,name,measure}=el.dataset
  const box=document.createElement('dialog')
  box.className='worddialog'
- box.innerHTML='<div class="between"><small>符号怎么读</small><button type="button" onclick="this.closest(\'dialog\').close()">关闭 ×</button></div><div class="wordheading"><b>'+esc(el.textContent)+'</b><strong>'+esc(read)+'</strong>'+soundLabel(read.split('，')[0])+'</div><p>'+esc(why)+'</p>'+(unit?'<div class="wordunit">常用单位　'+esc(unit)+'</div>':'')
+ const head=name?qtyLegend(el.textContent,name,measure):'<div class="wordheading"><b>'+esc(el.textContent)+'</b></div>'
+ const extra=legendUnits[measure]&&unitText(measure)===measure?'<div class="wordunit">'+esc(measure==='无量纲'?'这是比值，没有单位。':measure+' 读作“'+legendUnits[measure]+'”。')+'</div>':(!name&&unit?'<div class="wordunit">常用单位　'+esc(unit)+'</div>':'')
+ box.innerHTML='<div class="between"><small>符号含义与单位</small><button type="button" onclick="this.closest(\'dialog\').close()">关闭 ×</button></div>'+head+extra+'<p>'+esc(why)+'</p><div class="wordheading"><strong>'+esc(read)+'</strong>'+soundLabel(read.split('，')[0])+'</div>'
  box.onclose=()=>{stopRead();box.remove()}
  document.body.appendChild(box);box.showModal()
 }
@@ -395,23 +444,150 @@ function reading(o){
 }
 function firstSteps(){
  const list=['σ','ε','τ','γ','ν','α','β','θ','φ','λ','μ','ρ','Δ','Σ','√','²','│','∝','≈','≤','≥','π','sin','cos','tan','MPa','GPa','N·m']
- return '<details class="primer"><summary>符号怎么读？<small>点带下划线的符号，看含义、听读音</small></summary><p><b>下标</b>　A₀ 读作“A 下标零”，这里表示原始面积。<br><b>上标</b>　d² 读作“d 的平方”，就是 d 乘 d。<br><b>分数</b>　'+readMath('[P|A₀]','实')+' 读作“P 除以 A 零”，先读上面，再读下面。<br><b>相邻字母</b>　'+readMath('Eε','弹')+' 读作“E 乘艾普西隆”。</p><div class="shortcut">'+list.map(t=>readMath(t,'')).join('')+'</div></details>'
+ return '<details class="primer"><summary>符号与单位速查<small>箭头指向对应字母，点字母看解释和读音</small></summary><p><b>下标</b>　A₀ 读作“A 下标零”，这里表示原始面积。<br><b>上标</b>　d² 读作“d 的平方”，就是 d 乘 d。<br><b>分数</b>　'+readMath('[P|A₀]','实')+' 读作“P 除以 A 零”，先读上面，再读下面。<br><b>相邻字母</b>　'+readMath('Eε','弹')+' 读作“E 乘艾普西隆”。</p><div class="shortcut">'+list.map(t=>readMath(t,'')).join('')+'</div></details>'
 }
 function termReading(n,k){
  const shown=equations.filter(e=>e.k===k)
- if(!shown.length)return ''
- return '<details class="saybox"><summary>读公式，认符号</summary>'+shown.map(o=>'<div class="wordformula">'+readMath(o.f,k,equations.indexOf(o))+'</div><div class="sayline">'+esc(spoken[equations.indexOf(o)])+' '+soundLabel(spoken[equations.indexOf(o)])+'</div>').join('')+'</details>'
+ if(!shown.length)return moreNames(k,n.rule)
+ return mapsFor(shown,true)+'<details class="saybox"><summary>听公式读法</summary>'+shown.map(o=>'<div class="wordformula">'+readMath(o.f,k,equations.indexOf(o))+'</div><div class="sayline">'+esc(spoken[equations.indexOf(o)])+' '+soundLabel(spoken[equations.indexOf(o)])+'</div>').join('')+'</details>'
 }
 function readSearch(o){
  const i=equations.indexOf(o)
  const parts=scanSymbols([o.f||'',o.t,o.d].join(' '),o.k,i).rows
- return parts.map(r=>r.a[0]).join(' ')
+ return parts.map(r=>[r.a[0],...(quantity(r.t,o.k,i)||[])].join(' ')).join(' ')
 }
 window.addEventListener('pagehide',stopRead)
 
+const quantities={"*":{"σ":["正应力","MPa"],"ε":["正应变","无量纲"],"E":["弹性模量","MPa"],"ν":["泊松比","无量纲"],"G":["切变模量","MPa"],"γ":["切应变","rad"],"τ":["切应力","MPa"],"F":["力","N"],"P":["集中力","N"],"d":["距离","m"],"L":["长度","m"],"θ":["夹角","°"],"β":["夹角","°"],"φ":["夹角","°"],"λ":["间距或夹角","视公式而定"],"α":["软性系数","无量纲"],"ρ":["径向距离","mm"],"μ":["摩擦因数","无量纲"],"μₛ":["摩擦因数","无量纲"],"π":["圆周率","无量纲"],"Σ":["求和符号","运算符"],"∑":["求和符号","运算符"],"Δ":["变化量","同原物理量"],"√":["平方根","运算符"],"ⁿ":["指数n","无量纲"],"²":["平方","运算符"],"│":["绝对值","运算符"],"sin":["正弦","无量纲"],"cos":["余弦","无量纲"],"tan":["正切","无量纲"],"ln":["自然对数","无量纲"],"N":["牛顿","力的单位"]},"实":{"σ":["工程应力","MPa"],"ε":["工程应变","无量纲"],"S":["真应力","MPa"],"e":["真应变","无量纲"],"P":["轴向拉力","N"],"A₀":["原始横截面积","mm²"],"Aᵢ":["瞬时截面积","mm²"],"L₀":["原始标距","mm"],"L":["当前标距","mm"],"ΔL":["标距伸长量","mm"]},"强":{"A₀":["原始横截面积","mm²"],"Rₑ":["屈服强度","MPa"],"Rₘ":["抗拉强度","MPa"],"F屈服":["屈服力","N"],"F最大":["最大拉力","N"],"Fₘ":["最大拉力","N"],"Rp0.2":["规定塑性延伸强度","MPa"],"Rₚ₀.₂":["规定塑性延伸强度","MPa"]},"延":{"A₀":["原始横截面积","mm²"],"L₀":["原始标距","mm"],"A":["断后伸长率","%"],"Lᵤ":["断后标距","mm"],"Z":["断面收缩率","%"],"Aᵤ":["断后最小截面积","mm²"]},"脆":{"ε横":["横向应变","无量纲"],"ε纵":["纵向应变","无量纲"]},"弹":{"ε横":["横向应变","无量纲"],"ε纵":["纵向应变","无量纲"],"σ₁":["第一主应力","MPa"],"σ₂":["第二主应力","MPa"],"σ₃":["第三主应力","MPa"],"ε₁":["第一主应变","无量纲"],"K":["体积模量","MPa"],"p":["压强","MPa"],"V₀":["初始体积","m³"],"ΔV":["体积变化量","m³"]},"聚":{"Tg":["玻璃化温度","℃"]},"复":{"E𝚌":["复合材料模量","GPa"],"E𝒇":["纤维模量","GPa"],"Eₘ":["基体模量","GPa"],"V𝒇":["纤维体积分数","无量纲"],"Vₘ":["基体体积分数","无量纲"]},"态":{"σ₁":["第一主应力","MPa"],"σ₂":["第二主应力","MPa"],"σ₃":["第三主应力","MPa"],"ε₁":["第一主应变","无量纲"],"τₘₐₓ":["最大切应力","MPa"],"σₘₐₓ":["等效正应力","MPa"]},"扭":{"T":["扭矩","N·mm"],"ρ":["到轴心的距离","mm"],"J":["极惯性矩","mm⁴"],"d":["圆轴直径","mm"]},"弯":{"Mₘₐₓ":["最大弯矩","N·m"],"F":["加载总力","N"],"L":["支座跨距","m"],"a":["加载点到近支座距离","m"]},"硬":{"HV":["维氏硬度","HV标记"],"HBW":["布氏硬度","HBW标记"],"HR":["洛氏硬度","HR标记"],"F":["试验力","N"],"d":["平均对角线长","mm"],"d₁":["第一条对角线长","mm"],"d₂":["第二条对角线长","mm"]},"功":{"u":["弹性比功","MJ·m⁻³"]},"塑":{"ε":["总应变","无量纲"],"εₑ":["弹性应变","无量纲"],"εₚ":["塑性应变","无量纲"]},"施":{"τ":["分切应力","MPa"],"σ":["轴向拉应力","MPa"],"φ":["拉轴与面法线夹角","°"],"λ":["拉轴与滑移方向夹角","°"],"τ临界":["临界分切应力","MPa"],"σ临界":["临界拉应力","MPa"]},"位":{"τ":["启动切应力","MPa"],"b":["柏氏矢量模长","nm"],"L":["钉扎点间距","nm"]},"切":{"b":["柏氏矢量模长","nm"],"Δτ":["切应力增量","MPa"],"λ":["粒子净间距","nm"]},"晶":{"σₛ":["屈服强度","MPa"],"σ₀":["基础应力","MPa"],"k":["晶界强化系数","MPa·√m"],"Kᵧ":["晶界强化系数","MPa·√m"],"d":["平均晶粒直径","m"]},"缺":{"Kₜ":["应力集中系数","无量纲"],"σ峰值":["局部峰值应力","MPa"],"σ峰":["局部峰值应力","MPa"],"σ名义":["名义应力","MPa"]},"裂":{"KⅠ":["Ⅰ型应力强度因子","MPa·√m"],"KⅠᶜ":["Ⅰ型断裂韧度","MPa·√m"],"Y":["几何修正因子","无量纲"],"σ":["远场拉应力","MPa"],"a":["裂纹长度","m"]},"巴":{"a":["裂纹长度","m"],"N":["循环次数","周次"],"da":["裂纹长度微增量","m"],"dN":["循环数微增量","周次"],"ΔK":["应力强度因子范围","MPa·√m"],"ΔK₁":["第一次的范围","MPa·√m"],"ΔK₂":["第二次的范围","MPa·√m"],"K最大":["最大应力强度因子","MPa·√m"],"Kₘₐₓ":["最大应力强度因子","MPa·√m"],"K最小":["最小应力强度因子","MPa·√m"],"Kₘᵢₙ":["最小应力强度因子","MPa·√m"],"C":["材料常数","单位取决于n"],"n":["扩展指数","无量纲"],"ⁿ":["扩展指数","无量纲"],"v":["平均裂纹扩展速率","m·周次⁻¹"],"v₁":["第一次扩展速率","m·周次⁻¹"],"v₂":["第二次扩展速率","m·周次⁻¹"],"a₁":["起始裂纹长度","m"],"a₂":["终止裂纹长度","m"],"N₁":["起始循环次数","周次"],"N₂":["终止循环次数","周次"]},"循":{"σₐ":["应力幅","MPa"],"σₘ":["平均应力","MPa"],"σ最大":["最大应力","MPa"],"σ最小":["最小应力","MPa"],"R":["应力比","无量纲"],"Δσ":["应力范围","MPa"]},"寿":{"N":["循环次数","周次"],"S":["循环应力水平","MPa"]},"蠕":{"ε̇":["蠕变速率","h⁻¹"],"ε₁":["起始应变","无量纲"],"ε₂":["终止应变","无量纲"],"t₁":["起始时刻","h"],"t₂":["终止时刻","h"]},"公":{"R":["合力","N"],"F₁":["第一个力","N"],"F₂":["第二个力","N"],"θ":["两力夹角","°"],"β":["力与竖直方向夹角","°"],"Δx":["横坐标差","m"],"Δy":["纵坐标差","m"],"L":["两点间距离","m"],"Fₓ":["水平分力","N"],"Fᵧ":["竖直分力","N"],"Fᵢ":["第i个力","N"],"x":["横坐标","m"],"y":["纵坐标","m"]},"矩":{"R":["合力","N"],"Fₓ":["水平分力","N"],"Fᵧ":["竖直分力","N"],"Fᵢ":["第i个力","N"],"x":["横坐标","m"],"y":["纵坐标","m"],"Mₒ":["对O点的矩","N·m"],"d":["垂直力臂","m"]},"21":{"θ":["力与x正轴的夹角","°"]},"矢":{"Fₓ":["水平分力","N"],"Fᵧ":["竖直分力","N"],"Fᵢ":["第i个力","N"],"x":["横坐标","m"],"y":["纵坐标","m"],"Mₒ":["对O点的主矩","N·m"],"R":["主矢大小","N"],"Rₓ":["主矢水平分量","N"],"Rᵧ":["主矢竖直分量","N"],"M偶":["外加力偶矩","N·m"],"M附":["附加力偶矩","N·m"],"M新点":["原力对新点的矩","N·m"],"F原":["平移前的力","N"],"F新":["平移后的力","N"],"Mₐ":["对A点的主矩","N·m"],"xₐ":["A点横坐标","m"],"yₐ":["A点纵坐标","m"],"d":["合力作用线的垂距","m"],"Q":["等效集中力","N"],"q":["分布载荷强度","N·m⁻¹"],"q最大":["最大载荷强度","N·m⁻¹"],"L":["加载段长度","m"],"x合":["合力作用点横坐标","m"],"xᵢ":["第i个力的横坐标","m"]},"衡":{"Fₓ":["水平分力","N"],"Fᵧ":["竖直分力","N"],"x":["横坐标","m"],"y":["纵坐标","m"],"Mₒ":["对O点的矩","N·m"],"q":["分布载荷强度","N·m⁻¹"],"Aᵧ":["A点竖直反力","N"],"Bᵧ":["B点竖直反力","N"],"a":["载荷距左端距离","m"],"L":["两支座间距","m"],"T":["绳拉力","N"]},"截":{"Fₓ":["水平分力","N"],"Fᵧ":["竖直分力","N"],"V":["剪力","N"],"M":["弯矩","N·m"],"a":["截面到自由端距离","m"],"N":["轴力","N"],"F外ₓ":["外力水平分量","N"]},"推":{"n":["力的个数","个"]},"偶":{"M":["力偶矩","N·m"],"d":["力偶臂","m"],"F":["单个力的大小","N"]},"摩":{"N":["法向支持力","N"],"f":["静摩擦力","N"],"f最大":["最大静摩擦力","N"],"μₛ":["静摩擦因数","无量纲"],"φ":["摩擦角","°"],"W":["重力","N"],"θ":["斜面倾角","°"],"β":["全反力偏角","°"],"R":["全反力","N"],"P":["外加推力或拉力","N"]},"46":{"θ":["施力与水平面夹角","°"]}}
+const legendUnits={'MPa':'兆帕','GPa':'吉帕','N':'牛顿','mm':'毫米','nm':'纳米','m':'米','mm²':'平方毫米','mm⁴':'毫米四次方','m³':'立方米','N·m':'牛顿米','N·mm':'牛顿毫米','MJ·m⁻³':'兆焦每立方米','°':'度','rad':'弧度','h':'小时','h⁻¹':'每小时','%':'百分比','N·m⁻¹':'牛顿每米','m·周次⁻¹':'米每周次','MPa·√m':'兆帕乘根号米','无量纲':'没有单位'}
+function quantity(t,k,i=-1){
+ return quantities[i]?.[t]||quantities[k]?.[t]||quantities['*'][t]
+}
+function quantityAttrs(t,k,i,a){
+ const q=t==='N'&&a===wordBook['*'].N?null:quantity(t,k,i)
+ return q?' data-name="'+esc(q[0])+'" data-measure="'+esc(q[1])+'"':''
+}
+function unitText(u){
+ const unit=legendUnits[u]
+ return unit&&unit.length<=5&&u!=='无量纲'?u+' · '+unit:u
+}
+function qtyLegend(t,n,u){
+ return '<div class="keypair"><b>'+esc(t)+'</b><svg viewBox="0 0 40 14" width="40" height="14" aria-hidden="true"><path d="M39 7H2m7-6L2 7l7 6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><strong>'+esc(n)+'</strong><small>'+esc(unitText(u))+'</small></div>'
+}
+function moreNames(k,text){
+ const used=new Map()
+ for(const {t} of scanSymbols(text,k).rows){
+  const q=quantity(t,k)
+  if(q&&!['Σ','sin','tan','cos','│','ln','√','π','²','∑','%','N·m'].includes(t))used.set(t,q)
+ }
+ return used.size?'<div class="termNames">'+[...used].map(([t,[name,unit]])=>qtyLegend(t,name,unit)).join('')+'</div>':''
+}
+const mapTitles=[["工程应力","工程应变"],["真应力","真应变"],["屈服强度","抗拉强度"],["断后伸长率","断面收缩率"],["泊松比"],["纵向弹性模量"],["最大切应力","软性系数"],["圆轴扭转"],["三点弯曲","四点弯曲"],["维氏硬度","压痕对角线"],["拉伸胡克定律","剪切胡克定律","模量关系"],["弹性比功"],["分切应力","临界拉应力"],["细晶强化"],["绕过强化"],["应力集中系数"],["裂尖应力强度","失稳条件"],["应力幅","平均应力","应力比"],["Paris定律","扩展速率比"],["稳态蠕变速率"],["共点二力合成"],["水平分力","竖直分力"],["坐标法","力臂法"],["合力矩定理"],["力偶矩"],["水平分量","竖直分量","主矢大小","主矩"],["平移力","附加力偶"],["主矩换心"],["作用线方程","垂直距离"],["均布载荷","三角形载荷"],["水平平衡","竖直平衡","力矩平衡"],["右支反力","左支反力"],["静摩擦力","最大静摩擦力","摩擦角"],["沿坡平衡","自锁条件"],["截面剪力","截面弯矩"],["瞬时截面真应力"],["应变分解"],["平均扩展速率"],["轴向平衡","截面轴力"],["两点距离","水平分力","竖直分力"],["第一主应变"],["位错源启动应力"],["合力位置"],["水平平衡","竖直平衡"],["支持力","临界拉力"],["全反力","实际偏角"],["水平平衡","法向力"],["水平分力","竖直分力"]]
+function formulasFor(o){
+ return o.f.replace(/(三点|四点|矩形|三角形|即)　/g,'').split(/　+/)
+}
+function formulaFigure(s,k,i,title){
+ const marks=new Map()
+ for(const {t} of scanSymbols(s,k,i).rows){
+  const q=quantity(t,k,i)
+  if(q&&!['Σ','sin','tan','cos','│','ln','√','π','²','∑'].includes(t))marks.set(t,q)
+ }
+ const key=[...marks].map(([t,[name,unit]])=>qtyLegend(t,name,unit)).join('')
+ return '<div class="flowmap"><div class="mapheading"><b>'+esc(title)+'</b><small>物理量与常用单位</small></div><div class="map-host"><div class="map-top"></div><div class="map-eq'+(s.length>=18?' wide-eq':'')+'">'+readMath(s,k,i)+'</div><div class="map-btm"></div><svg class="map-lines" aria-hidden="true"></svg><div class="map-key">'+key+'</div></div></div>'
+}
+function setPlate(el){
+ let group=el.closest('.map-group'),idx=Number(el.dataset.index)
+ group.querySelectorAll('.map-switch button').forEach((b,j)=>b.setAttribute('aria-pressed',String(idx===j)))
+ group.querySelectorAll('.flowmap').forEach((fig,j)=>{fig.hidden=idx!==j})
+ scheduleMaps()
+}
+function mapsFor(arr,compact=false){
+ const all=[]
+ for(let o of arr){
+  const i=equations.indexOf(o)
+  formulasFor(o).forEach((s,j)=>all.push({s,k:o.k,i,title:mapTitles[i][j]}))
+ }
+ if(!all.length)return ''
+ scheduleMaps()
+ const tabs=compact&&all.length>1
+ return '<div class="map-group">'+(tabs?'<div class="map-switch">'+all.map((v,i)=>'<button type="button" data-index="'+i+'" aria-pressed="'+(i===0)+'" onclick="setPlate(this)">'+v.title+'</button>').join('')+'</div>':'')+'<div class="'+(compact?'stackmap':'spreadmap')+'">'+all.map((o,i)=>formulaFigure(o.s,o.k,o.i,o.title).replace('class="flowmap"','class="flowmap"'+(tabs&&i?' hidden':''))).join('')+'</div>'+([...new Set(all.map(o=>o.i))].map(i=>mapCautions[i]||'').filter(Boolean).map(s=>'<small class="map-hint">'+s+'</small>').join(''))+'</div>'
+}
+const mapCautions={
+ 0:'1 MPa 等于每平方毫米 1 牛顿。应变是长度之比，没有单位，1% 代入时写成 0.01。',
+ 4:'横向、纵向应变都是比值。二者相除，泊松比也没有单位。',
+ 7:'若半径用毫米、极惯性矩用毫米四次方，扭矩就用牛顿毫米。1 N·m 等于 1000 N·mm。',
+ 9:'HV 是维氏硬度的标记。用图中的系数 0.1891 时，力用牛顿，长度用毫米。',
+ 10:'E 和 G 也常用 GPa（吉帕）表示。1 GPa 等于 1000 MPa。',
+ 11:'应力用 MPa，应变用小数，算出的能量密度单位是 MJ·m⁻³（兆焦每立方米）。',
+ 13:'图中 d 用米，所以 k 用 MPa·√m。更换长度单位时，k 的数值也要换算。',
+ 16:'MPa·√m 读作兆帕乘根号米。先把裂纹长度换成米，才能直接和这个单位的断裂韧度比较。',
+ 18:'左边整个分数是裂纹扩展速率，表示每次循环裂纹前进多少米。C 的单位随指数 n 和长度单位变化。',
+ 32:'公式中单独的 N 是法向支持力。写在数值后面的 N 是牛顿，例如 30 N 读作三十牛顿。',
+ 38:'左边的 N 指轴力，单位栏的 N 指牛顿。'
+}
+let pendingMaps=false, mapResize,watchedMaps=new Set()
+function scheduleMaps(){
+ if(pendingMaps||typeof document.querySelectorAll!=='function'||typeof ResizeObserver==='undefined')return
+ pendingMaps=true
+ queueMicrotask(()=>{
+  pendingMaps=false
+  if(!mapResize)mapResize=new ResizeObserver(entries=>{
+   for(const {target,contentRect} of entries){
+    if(!target.isConnected){mapResize.unobserve(target);watchedMaps.delete(target);continue}
+    let w=contentRect.width
+    if(!w){delete target.dataset.width;continue}
+    if(target.dataset.width===String(w))continue
+    target.dataset.width=String(w)
+    drawArrows(target)
+   }
+  })
+  for(const t of watchedMaps)if(!t.isConnected){mapResize.unobserve(t);watchedMaps.delete(t)}
+  for(const t of document.querySelectorAll('.map-host'))if(!watchedMaps.has(t)){watchedMaps.add(t);mapResize.observe(t)}
+ })
+}
+function drawArrows(host){
+ const eq=host.querySelector('.map-eq'),top=host.querySelector('.map-top'),bottom=host.querySelector('.map-btm'),svg=host.querySelector('.map-lines')
+ host.classList.remove('traced')
+ if(!host.clientWidth||eq.scrollWidth>host.clientWidth+1)return
+ const items=[...host.querySelectorAll('.keypair')].map(row=>{
+   const token=row.querySelector('b').textContent
+   const glyph=[...eq.querySelectorAll('.glyph')].find(g=>g.textContent===token)
+   if(!glyph)return null
+   const part=glyph.closest('.frac>span')
+   return {glyph,name:row.querySelector('strong').textContent,unit:row.querySelector('small').textContent,side:part?(part.previousElementSibling?1:0):-1}
+ }).filter(Boolean)
+ if(!items.length||items.length>7)return
+ let sides=[items.filter(g=>g.side===0),items.filter(g=>g.side===1)]
+ for(const g of items.filter(g=>g.side===-1)){
+   const side=sides[0].length<=sides[1].length?0:1
+   g.side=side;sides[side].push(g)
+ }
+ const w=host.clientWidth
+ if(sides.some(row=>row.length*91>w))return
+ host.classList.add('traced')
+ for(let r=0;r<2;r++){
+   const box=r?bottom:top
+   const arr=sides[r].sort((a,b)=>a.glyph.getBoundingClientRect().left-b.glyph.getBoundingClientRect().left)
+   box.innerHTML=arr.map(g=>'<div class="map-tag"><b>'+esc(g.name)+'</b><small>'+esc(unitText(g.unit))+'</small></div>').join('')
+   arr.forEach((g,j)=>g.label=box.children[j])
+ }
+ if(items.some(g=>g.label.scrollWidth>g.label.clientWidth+1||g.label.clientHeight>77)){host.classList.remove('traced');return}
+ const origin=host.getBoundingClientRect(),center=eq.getBoundingClientRect()
+ let lines=''
+ for(const g of items){
+  const a=g.label.getBoundingClientRect(),b=g.glyph.getBoundingClientRect()
+  const dir=g.side===0?1:-1
+  const x=a.left-origin.left+a.width/2,y=(dir>0?a.bottom:a.top)-origin.top+dir*4
+  const tx=b.left-origin.left+b.width/2,ty=(dir>0?b.top:b.bottom)-origin.top-dir*2
+  const elbow=(dir>0?center.top:center.bottom)-origin.top-dir*7
+  lines+='<path d="M'+x+' '+y+' C'+x+' '+(y+dir*13)+' '+tx+' '+(elbow-dir*13)+' '+tx+' '+elbow+' L'+tx+' '+ty+' m-4 '+(-dir*6)+' l4 '+dir*6+' 4 '+(-dir*6)+'"/>'
+ }
+ svg.innerHTML=lines
+}
+
 function keyFormula(x){
  const o=equations.find(i=>i.t===x.formula)
- return o?'<div class="useformula"><b>'+o.t+'</b><p>'+readMath(o.f,o.k,equations.indexOf(o))+'</p><small>'+readMath(o.d,o.k,equations.indexOf(o))+'</small>'+reading(o)+'</div>':''
+ return o?'<div class="useformula"><b>'+o.t+'</b>'+mapsFor([o],true)+'<small>'+readMath(o.d,o.k,equations.indexOf(o))+'</small>'+reading(o)+'</div>':''
 }
 function infoFor(k){
  let n=notes[k]
