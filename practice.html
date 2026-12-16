@@ -2,11 +2,24 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>终端激活 · 材料力学与工程力学</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#172b46;font:16px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}main{width:min(100% - 32px,510px);margin:clamp(30px,12vh,140px) auto 50px}header{font-size:19px;font-weight:700;display:flex;align-items:center;gap:12px;margin:0 0 23px}svg{width:40px;height:40px}section,article{border:1px solid #dde6f3;background:white;border-radius:20px;padding:clamp(21px,5vw,36px);box-shadow:0 12px 34px #23468109}h1{font-size:26px;margin:0 0 8px}p{margin:0 0 22px;color:#506580}input,button{border:1px solid #c9d6e8;border-radius:10px;font:inherit;padding:12px 14px;width:100%;background:white;color:inherit}button{cursor:pointer}button:disabled{opacity:.65}input{margin:7px 0 18px;min-width:0}input:focus{outline:3px solid #dceaff;border-color:#2456c5}button.primary{background:#2456c5;border-color:#2456c5;color:white;font-weight:600}#message{color:#a43d22;margin:14px 0 0;overflow-wrap:anywhere}#message:empty{margin:0}footer{padding:19px 6px;font-size:14px;color:#526580}a{color:#2456c5}#manager{margin-top:16px}article{padding:20px;margin-top:12px}article div{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}article div+div{border-top:1px solid #e2eaf6;margin-top:12px;padding-top:12px;font-size:14px}article button{font-size:14px;width:auto;padding:7px 12px;color:#2456c5}small{font-size:14px;color:#526580}#newcode{display:block;overflow-wrap:anywhere;padding:10px 0;color:#095e4f}
-</style></head>
+details,#assist{border-top:1px solid #dce5f0;margin-top:20px;padding-top:16px}summary{cursor:pointer;font-weight:600;color:#2153ad}details p,#assist p{font-size:14px;margin:10px 0}details b{display:block;margin-top:20px}textarea{width:100%;font:14px/1.45 monospace;border:1px solid #bccbe0;border-radius:9px;padding:10px;resize:vertical;height:86px;margin:10px 0;overflow-wrap:anywhere}h2{font-size:20px;margin:0}#feedback,#reason{color:#96411d;font-size:15px;margin-top:8px}#offline button,#assist button{font-size:15px}#offline[open] summary{color:#223956}button[data-copy]{color:#214ea8;border-color:#bacfeb}</style></head>
 <body><main><header><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2456c5"/><path fill="none" stroke="white" stroke-width="2" d="M8 25l12-7 12 7-12 7zM8 19l12-7 12 7M8 13l12-7 12 7"/></svg>材料力学与工程力学</header>
 <section><h1 id="heading">激活当前终端</h1><p id="intro">每个激活码可绑定两个浏览器。常用的手机和电脑各绑定一次，以后打开自动验证。</p>
 <form id="gate"><label id="prompt" for="value">激活码</label><input id="value" required maxlength="100" placeholder="粘贴管理员发给你的激活码" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="primary" id="submit">激活并开始刷题</button></form>
-<div id="message" role="status" aria-live="polite"></div><div id="tools" hidden><button id="issue" class="primary">生成新激活码</button><strong id="newcode"></strong></div></section>
+<div id="message" role="status" aria-live="polite"></div><details id="offline"><summary>连不上验证服务？使用离线激活</summary>
+<p>每台浏览器只需申请一次。请用常用浏览器完成以下两步，不要清除网站数据或中途更换浏览器。</p>
+<b>1　把本机申请发给管理员</b>
+<p>在上方填入原激活码，已绑定的浏览器可以留空。申请不包含原码，请私发给管理员。</p>
+<button id="make">生成本机申请</button>
+<div id="requestArea" hidden><textarea id="proof" aria-label="本机申请" readonly></textarea><button data-copy="proof">复制本机申请</button></div>
+<b>2　粘贴管理员发回的回执</b>
+<textarea id="permit" placeholder="粘贴以 ML1 开头的完整回执" aria-label="激活回执"></textarea>
+<button class="primary" id="use">确认并进入题库</button><p>回执仅限这台浏览器，离线有效期 30 天。联网验证成功后自动续期，离线到期可用原码重新申请。</p>
+<div id="feedback" role="status"></div></details>
+<div id="assist" hidden><h2>办理离线激活</h2><p>核对申请人和激活码编号。批准后占用原码的一个终端名额，同一浏览器重复申请不重复占用。已发回执在离线时最多还能使用 30 天。</p>
+<textarea id="pending" aria-label="学生申请" placeholder="粘贴学生发来的 MR1 本机申请"></textarea>
+<button id="allow">核对并生成回执</button>
+<div id="result" hidden><textarea id="grant" readonly aria-label="学生回执"></textarea><button data-copy="grant">复制回执发给学生</button></div><div id="reason" role="status"></div></div><div id="tools" hidden><button id="issue" class="primary">生成新激活码</button><strong id="newcode"></strong><button id="refresh">刷新绑定列表</button></div></section>
 <div id="manager"></div><footer id="foot">请使用常用浏览器，避免无痕模式。更换浏览器或清除网站数据后，可能需要管理员解绑旧终端。<p><a href="#manage">管理员入口</a></p></footer>
 </main><script>
 (async function(){
@@ -18,8 +31,8 @@ const admin=location.hash==='#manage'
 let owner='',keys,offset=0
 window.onhashchange=()=>{if(admin!==(location.hash==='#manage'))location.reload()}
 async function request(body){
- const r=await fetch(api+'/access',{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify(body),signal:AbortSignal.timeout(65000)})
- if(!r.ok){let d=await r.json().catch(()=>({}));throw Object.assign(new Error(d.error||'验证服务暂不可用，请稍后重试。'),{denied:r.status===403})}
+ const r=await timed(api+'/access',{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify(body)},body.action==='open'?65000:12000)
+ if(!r.ok){let d=await r.json().catch(()=>({}));throw Object.assign(new Error(d.error||'验证服务暂不可用，请稍后重试。'),{denied:r.status===403&&!!d.error})}
  if(body.action==='open'){
   const html=await r.text()
   if(!html.startsWith('<!doctype html>')||!html.includes('const bank='))throw Error('题库未能加载，请重试。')
@@ -28,7 +41,7 @@ async function request(body){
  return r.json()
 }
 const report=e=>msg(e instanceof TypeError||e.name==='TimeoutError'?'无法连接验证服务，请检查网络，稍后刷新重试。':e.message)
-function vault(){
+function vault(name='pair',algo={name:'ECDSA',namedCurve:'P-256'},uses=['sign','verify']){
  return new Promise((ok,no)=>{
  const op=indexedDB.open('mechanics.browser',1)
  op.onupgradeneeded=()=>op.result.createObjectStore('identity')
@@ -36,9 +49,9 @@ function vault(){
  op.onsuccess=async()=>{
   const db=op.result
   try{
-   const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify'])
-   const tx=db.transaction('identity','readwrite'),store=tx.objectStore('identity'),get=store.get('pair')
-   get.onsuccess=()=>{if(!get.result)store.put(pair,'pair')}
+   const pair=await crypto.subtle.generateKey(algo,false,uses)
+   const tx=db.transaction('identity','readwrite'),store=tx.objectStore('identity'),get=store.get(name)
+   get.onsuccess=()=>{if(!get.result)store.put(pair,name)}
    tx.oncomplete=()=>{ok(get.result||pair);db.close()}
    tx.onabort=()=>no(Error('保存终端信息失败，请切换到普通浏览模式。'))
   }catch(e){no(e)}
@@ -46,42 +59,213 @@ function vault(){
  })
 }
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)))
-async function signed(action,id,code){
- const device=b64(await crypto.subtle.exportKey('raw',keys.publicKey)),time=Date.now()+offset
- const signature=b64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},keys.privateKey,enc.encode([action,id,device,time].join(':'))))
- const label=(/Android/.test(navigator.userAgent)?'安卓':/iPhone|iPad/.test(navigator.userAgent)?'iOS':/Windows/.test(navigator.userAgent)?'Windows':/Mac/.test(navigator.userAgent)?'Mac':'其他')+' · '+(/Edg/.test(navigator.userAgent)?'Edge':/Firefox/.test(navigator.userAgent)?'Firefox':/Chrome|CriOS/.test(navigator.userAgent)?'Chrome':/Safari/.test(navigator.userAgent)?'Safari':'浏览器')
- return request({action,id,device,time,signature,code,label})
-}
-async function start(code){
- el('submit').disabled=true;msg('正在验证终端…')
+
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const curve={name:'ECDH',namedCurve:'P-256'}
+const encode=(prefix,v)=>prefix+'.'+b64(enc.encode(JSON.stringify(v)))
+function decode(prefix,raw){
  try{
- if(!crypto.subtle||!window.indexedDB)throw Error('请在支持本地存储的现代浏览器中打开。')
- const clock=await fetch(api+'/time',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(18000)})
- if(!clock.ok)throw Error('暂时无法验证服务器时间，请重试。')
- offset=(await clock.json()).time-Date.now()
- keys=keys||await vault()
- let id=localStorage.getItem(storage)
- if(code){
-  code=code.replace(/^\d{2}\s+(?=[a-fA-F0-9]{6}-)/,'').replace(/[-\s]/g,'').toUpperCase()
+  const s=raw.replace(/\s/g,'')
+  if(s.length<90||s.length>1900||!s.startsWith(prefix+'.'))throw Error()
+  return JSON.parse(new TextDecoder().decode(bytes(s.slice(4))))
+ }catch{throw Error('请粘贴完整的 '+prefix+' 内容，留意有没有遗漏首尾字符。')}
+}
+function store(k,v){
+ return new Promise((resolve,reject)=>{
+  const op=indexedDB.open('mechanics.browser',1)
+  op.onerror=()=>reject(Error('请允许使用浏览器存储。'))
+  op.onsuccess=()=>{
+   const db=op.result,tx=db.transaction('identity',v===undefined?'readonly':'readwrite'),s=tx.objectStore('identity')
+   const q=v===undefined?s.get(k):v===null?s.delete(k):s.put(v,k)
+   tx.oncomplete=()=>{db.close();resolve(q.result)}
+   tx.onabort=()=>{db.close();reject(Error('浏览器存储空间不足，请换用普通模式。'))}
+  }
+ })
+}
+let ready,wrap
+async function prepare(){
+ if(!crypto.subtle||!window.indexedDB)throw Error('请在系统浏览器中打开并允许网站存储数据。')
+ if(!ready)ready=Promise.all([vault(),vault('wrap',curve,['deriveKey'])])
+ ;[keys,wrap]=await ready
+}
+async function identity(v){
+ await prepare()
+ let id=localStorage.getItem(storage),code
+ if(v){
+  code=v.trim().replace(/^\d{2}\s+(?=[a-fA-F0-9]{6}-)/,'').replace(/[-\s]/g,'').toUpperCase()
   if(!/^[A-F0-9]{30}$/.test(code))throw Error('请输入完整的激活码，共 5 组，每组 6 位。')
   id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(code))),n=>n.toString(16).padStart(2,'0')).join('')
  }
- const info=await signed(code?'bind':'check',id,code)
+ if(!id)throw Error('请先在上方输入原激活码。')
+ return {id,code}
+}
+const pub=async k=>b64(await crypto.subtle.exportKey('raw',k.publicKey))
+async function proof(action,id,code){
+ const device=await pub(keys),time=Date.now()+offset
+ const label=(/Android/.test(navigator.userAgent)?'安卓':/iPhone|iPad/.test(navigator.userAgent)?'iOS':/Windows/.test(navigator.userAgent)?'Windows':/Mac/.test(navigator.userAgent)?'Mac':'其他')+' · '+(/Edg/.test(navigator.userAgent)?'Edge':/Firefox/.test(navigator.userAgent)?'Firefox':/Chrome|CriOS/.test(navigator.userAgent)?'Chrome':/Safari/.test(navigator.userAgent)?'Safari':'浏览器')
+ const p={action,id,device,time,code,label},parts=[action,id,device,time]
+ if(['ticket','enroll','assist'].includes(action)){
+  p.wrap=await pub(wrap);parts.push(p.wrap,label)
+ }
+ p.signature=b64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},keys.privateKey,enc.encode(parts.join(':'))))
+ return p
+}
+const signed=async(...args)=>request(await proof(...args))
+const inline=document.getElementById('encrypted')?.textContent
+
+let data
+async function asset(){
+ if(inline)return inline
+ const old=await store('bank-local1')
+ if(old)return old
+ const r=await timed(location.origin===endpoint?'https://leyuanfu879-cmd.github.io/materials-mechanical-practice/local.dat':'local.dat',{},30000)
+ if(!r.ok)throw Error('加密题库暂时无法下载，请向管理员索取完整离线版。')
+ const s=(await r.text()).trim()
+ if(!/^[A-Za-z0-9+/=]+$/.test(s)||s.length!==1771632)throw Error('题库下载不完整，请重新打开或使用完整离线版。')
+ await store('bank-local1',s)
+ return s
+}
+async function unlock(id,ticket){
+ if(!window.DecompressionStream)throw Error('当前浏览器版本过低，请更新系统浏览器后再试。')
+ const [meta,ephemeral,nonce,cipher]=ticket,[lic,device,label,slot,used,expires]=JSON.parse(meta)
+ if(lic!==id||device!==await pub(keys))throw Error('回执与本机不匹配。请回到生成申请的浏览器，并核对激活码。')
+ if(!Number.isSafeInteger(expires)||expires<=Date.now()+offset)throw Error('离线授权已到期，请联网验证或用原码重新申请。')
+ let key
+ try{
+  const other=await crypto.subtle.importKey('raw',bytes(ephemeral),curve,false,[])
+  const secret=await crypto.subtle.deriveKey({name:'ECDH',public:other},wrap.privateKey,{name:'AES-GCM',length:256},false,['unwrapKey'])
+  key=await crypto.subtle.unwrapKey('raw',bytes(cipher),secret,{name:'AES-GCM',iv:bytes(nonce),additionalData:enc.encode(meta)},'AES-GCM',false,['decrypt'])
+ }catch{throw Error('无法验证回执。请检查是否复制完整，是否使用了申请时的浏览器。')}
+ const payload=bytes(data||(data=await asset()))
+ let zip
+ try{zip=await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.subarray(0,12)},key,payload.subarray(12))}
+ catch{await store('bank-local1',null);data=null;throw Error('题库校验失败，请刷新页面后重试。')}
+ const html=await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ await store('ticket:'+id,ticket)
+ return {html,info:{label,slot,used,expires}}
+}
+async function timed(url,opts,ms){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),ms)
+ try{return await fetch(url,{...opts,signal:ctl.signal})}finally{clearTimeout(timer)}
+}
+async function clock(){
+ const res=await timed(api+'/time',{cache:'no-store',credentials:'omit'},5000)
+ const t=res.ok&&(await res.json()).time
+ if(!Number.isFinite(t))throw TypeError()
+ offset=t-Date.now()
+}
+async function invalidate(id){
+ await store('ticket:'+id,null)
+ if(localStorage.getItem(storage)===id)localStorage.removeItem(storage)
+}
+function launch(id,{html,info}){
  localStorage.setItem(storage,id)
- el('value').value='';msg('验证成功，正在加载题库…')
- const html=await signed('open',id)
  window.mechanicsGrant=info
- window.mechanicsCheck=async()=>Object.assign(info,await signed('check',id))
+ let renewed=Date.now()
+ window.mechanicsCheck=async()=>{
+  if(info.expires&&Date.now()+offset>=info.expires)throw Object.assign(Error(),{denied:true})
+  if(location.protocol==='file:')return info
+  try{
+   await clock()
+   const update=await signed('check',id)
+   if(info.expires&&Date.now()-renewed>3600000){
+    const {ticket}=await signed('ticket',id)
+    await store('ticket:'+id,ticket);info.expires=JSON.parse(ticket[0])[5];renewed=Date.now()
+   }
+   return Object.assign(info,update)
+  }catch(e){if(e.denied)await invalidate(id);throw e}
+ }
  window.onhashchange=null
  document.open();document.write(html);document.close()
- }catch(e){report(e);el('submit').disabled=false}
+}
+function trouble(message){
+ msg(message);el('offline').open=true
+}
+async function start(v){
+ el('submit').disabled=true;msg('正在验证终端…')
+ let id,code
+ try{
+  ;({id,code}=await identity(v))
+  if(location.protocol==='file:'){
+   const old=await store('ticket:'+id)
+   if(old)return launch(id,await unlock(id,old))
+   return await generate()
+  }
+  let result
+  try{
+   await clock()
+   if(window.DecompressionStream){
+    const {ticket}=await signed(code?'enroll':'ticket',id,code)
+    msg('验证成功，正在准备题库…')
+    try{result=await unlock(id,ticket)}
+    catch{await store('ticket:'+id,ticket)}
+   }else await signed(code?'bind':'check',id,code)
+   if(!result)result={info:await signed('check',id),html:await signed('open',id)}
+  }catch(e){
+   if(e.denied){await invalidate(id);throw e}
+   const old=await store('ticket:'+id)
+   if(old){result=await unlock(id,old)}
+   else{trouble('暂时连不上验证服务。保留原码，点下方「生成本机申请」。');return}
+  }
+  launch(id,result)
+ }catch(e){if(e.denied)report(e);else trouble(e.message||'请检查浏览器的存储权限。')}
+ finally{if(el('submit'))el('submit').disabled=false}
+}
+async function generate(){
+ el('offline').open=true
+ el('feedback').textContent=''
+ el('requestArea').hidden=true
+ try{
+  const {id}=await identity(el('value').value)
+  if(!window.DecompressionStream)throw Error('请先更新系统浏览器。')
+  msg('正在准备离线题库…')
+  data=await asset()
+  document.querySelector('[data-copy="proof"]').textContent='复制本机申请'
+  el('proof').value=encode('MR1',await proof('assist',id))
+  await store('pending-id',id)
+  el('requestArea').hidden=false;msg('已生成申请，请在 7 天内把申请发给管理员。')
+ }catch(e){msg(e instanceof TypeError?'题库下载失败，请向管理员索取完整离线版。':e.message)}
+}
+el('make').onclick=generate
+el('use').onclick=async()=>{
+ const note=el('feedback')
+ try{
+  await prepare()
+  const id=el('value').value.trim()?(await identity(el('value').value)).id:await store('pending-id')||localStorage.getItem(storage)
+  const ticket=decode('ML1',el('permit').value)
+  if(!id)throw Error('请先填写原激活码。')
+  const result=await unlock(id,ticket)
+  await store('pending-id',null)
+  launch(id,result)
+ }catch(e){note.textContent=e.message}
+}
+for(const btn of document.querySelectorAll('[data-copy]'))btn.onclick=async()=>{
+ const field=el(btn.dataset.copy)
+ try{await navigator.clipboard.writeText(field.value);btn.textContent='已复制'}
+ catch{field.focus();field.select();btn.textContent=document.execCommand('copy')?'已复制':'请长按或按 Ctrl+C 复制'}
+}
+let registry
+el('pending').oninput=()=>{el('result').hidden=true;el('grant').value='';el('reason').textContent=''}
+el('allow').onclick=async()=>{
+ const btn=el('allow');btn.disabled=true;el('result').hidden=true
+ try{
+  const p=decode('MR1',el('pending').value)
+  const found=registry?.find(r=>r.id===p.id)
+  if(!found||p.action!=='assist')throw Error('未找到对应的激活码，请核对申请并刷新管理列表。')
+  if(!confirm('确认为编号 '+found.label+' 的用户办理离线激活？请先核对申请人身份。'))return
+  const {ticket}=await manage('assist',{proof:p})
+  el('grant').value=encode('ML1',ticket);el('result').hidden=false
+  document.querySelector('[data-copy="grant"]').textContent='复制回执发给学生'
+  el('reason').textContent='已办理，回执仅发给本次申请人。'
+  await showList()
+ }catch(e){el('reason').textContent=e.message;await showList().catch(()=>{})}finally{btn.disabled=false}
 }
 function manage(task,fields={}){return request({action:'admin',owner,task,...fields})}
 function node(name,text,parent){let out=document.createElement(name);out.textContent=text;parent.appendChild(out);return out}
 async function showList(){
- const data=await manage('list')
+ const data=await manage('list');registry=data.rows;el('assist').hidden=false
  el('gate').hidden=true;el('tools').hidden=false;el('manager').replaceChildren();msg('')
- el('intro').textContent='解绑可释放一个名额。停用会阻止该码下的全部终端继续访问，新码请及时保存。'
+ el('intro').textContent='解绑可释放一个名额。停用或解绑在下次联网验证时生效，离线回执最长有效 30 天，新码请及时保存。'
  const groups=new Map()
  for(const row of data.rows){if(!groups.has(row.id))groups.set(row.id,[]);if(row.slot)groups.get(row.id).push(row)}
  for(const row of data.rows){
@@ -108,16 +292,22 @@ el('gate').onsubmit=async e=>{e.preventDefault();const v=el('value').value.trim(
  try{await showList()}catch(e){owner='';report(e)}
 }
 if(admin){
- el('heading').textContent='终端管理';el('intro').textContent='使用私人授权清单中的管理密钥查看绑定。'
+ el('offline').hidden=true;el('heading').textContent='终端管理';el('intro').textContent='使用私人授权清单中的管理密钥查看绑定。'
  el('prompt').textContent='管理密钥';el('value').type='password';el('value').placeholder='输入管理密钥';el('submit').textContent='进入管理'
  el('foot').innerHTML='<a href="#">退出管理，返回刷题</a>'
- el('issue').onclick=async()=>{
+ el('refresh').onclick=()=>showList().catch(report);el('issue').onclick=async()=>{
   if(el('newcode').textContent&&!confirm('上一个激活码已保存好了吗？'))return
   try{const data=await manage('create');el('newcode').textContent='请保存新码，编号是末 6 位。 '+data.issued;await showList()}catch(e){report(e)}
  }
 }else{
+ if(location.protocol==='file:'){
+  el('heading').textContent='离线激活'
+  el('intro').textContent='输入原激活码，生成本机申请。请始终用同一个浏览器打开这个文件。'
+  el('submit').textContent='生成本机申请';el('foot').hidden=true
+ }else if('serviceWorker' in navigator&&location.origin==='https://leyuanfu879-cmd.github.io')navigator.serviceWorker.register('./offline-sw.js').catch(()=>{})
  try{if(localStorage.getItem(storage))await start()}catch{msg('请允许站点存储以绑定终端。')}
 }
 })()
 </script></body></html>
+
 
