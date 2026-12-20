@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>终端激活 · 材料力学与工程力学</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#172b46;font:16px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}main{width:min(100% - 32px,510px);margin:clamp(30px,12vh,140px) auto 50px}header{font-size:19px;font-weight:700;display:flex;align-items:center;gap:12px;margin:0 0 23px}svg{width:40px;height:40px}section,article{border:1px solid #dde6f3;background:white;border-radius:20px;padding:clamp(21px,5vw,36px);box-shadow:0 12px 34px #23468109}h1{font-size:26px;margin:0 0 8px}p{margin:0 0 22px;color:#506580}input,button{border:1px solid #c9d6e8;border-radius:10px;font:inherit;padding:12px 14px;width:100%;background:white;color:inherit}button{cursor:pointer}button:disabled{opacity:.65}input{margin:7px 0 18px;min-width:0}input:focus{outline:3px solid #dceaff;border-color:#2456c5}button.primary{background:#2456c5;border-color:#2456c5;color:white;font-weight:600}#message{color:#a43d22;margin:14px 0 0;overflow-wrap:anywhere}#message:empty{margin:0}footer{padding:19px 6px;font-size:14px;color:#526580}a{color:#2456c5}#manager{margin-top:16px}article{padding:20px;margin-top:12px}article div{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}article div+div{border-top:1px solid #e2eaf6;margin-top:12px;padding-top:12px;font-size:14px}article button{font-size:14px;width:auto;padding:7px 12px;color:#2456c5}small{font-size:14px;color:#526580}#newcode{display:block;overflow-wrap:anywhere;padding:10px 0;color:#095e4f}
+details,#assist{border-top:1px solid #dce5f0;margin-top:20px;padding-top:16px}summary{cursor:pointer;font-weight:600;color:#2153ad}details p,#assist p{font-size:14px;margin:10px 0}details b{display:block;margin-top:20px}textarea{width:100%;font:14px/1.45 monospace;border:1px solid #bccbe0;border-radius:9px;padding:10px;resize:vertical;height:86px;margin:10px 0;overflow-wrap:anywhere}h2{font-size:20px;margin:0}#feedback,#reason{color:#96411d;font-size:15px;margin-top:8px}#offline button,#assist button{font-size:15px}#offline[open] summary{color:#223956}button[data-copy]{color:#214ea8;border-color:#bacfeb}</style></head>
+<body><main><header><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2456c5"/><path fill="none" stroke="white" stroke-width="2" d="M8 25l12-7 12 7-12 7zM8 19l12-7 12 7M8 13l12-7 12 7"/></svg>材料力学与工程力学</header>
+<section><h1 id="heading">激活当前终端</h1><p id="intro">输入原激活码即可开始刷题。常用的手机和电脑各绑定一次，以后打开自动验证。</p>
+<form id="gate"><label id="prompt" for="value">激活码</label><input id="value" required maxlength="100" placeholder="粘贴管理员发给你的激活码" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="primary" id="submit">激活并开始刷题</button></form>
+<div id="message" role="status" aria-live="polite"></div><div id="tools" hidden><button id="issue">生成新激活码</button><strong id="newcode"></strong><button id="refresh">刷新绑定列表</button></div></section><div id="manager"></div><footer id="foot">每码限两台浏览器。请避免无痕模式。<p><a href="#manage">管理员入口</a></p></footer></main>
+<script>
+(async()=>{
+const gh=location.origin==='https://leyuanfu879-cmd.github.io'
+const endpoints=[gh?'https://mechanics-trial-879.onrender.com':location.origin]
+const admin=location.hash==='#manage'
+let owner=''
+window.onhashchange=()=>{if(admin!==(location.hash==='#manage'))location.reload()}
+if(gh&&'serviceWorker' in navigator)navigator.serviceWorker.register('./offline-sw.js',{updateViaCache:'none'}).catch(()=>{})
+let keys,offset=0,api
+const el=id=>document.getElementById(id),msg=t=>el('message').textContent=t
+const storage=gh?'mechanics.license':'trial.license',enc=new TextEncoder()
+
+function vault(name='pair',algo={name:'ECDSA',namedCurve:'P-256'},uses=['sign','verify']){
+ return new Promise((ok,no)=>{
+ const op=indexedDB.open(gh?'mechanics.browser':'trial.browser',1)
+ op.onupgradeneeded=()=>op.result.createObjectStore('identity')
+ op.onerror=()=>no(Error('请允许此网站存储数据后重试。'))
+ op.onsuccess=async()=>{
+  const db=op.result
+  try{
+   const pair=await crypto.subtle.generateKey(algo,false,uses)
+   const tx=db.transaction('identity','readwrite'),store=tx.objectStore('identity'),get=store.get(name)
+   get.onsuccess=()=>{if(!get.result)store.put(pair,name)}
+   tx.oncomplete=()=>{ok(get.result||pair);db.close()}
+   tx.onabort=()=>no(Error('保存终端信息失败，请切换到普通浏览模式。'))
+  }catch(e){no(e)}
+ }
+ })
+}
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)))
+
+
+async function identity(v){
+ keys=keys||await vault()
+ let id=localStorage.getItem(storage),code
+ if(v){
+  code=v.trim().replace(/^\d{2}\s+(?=[a-fA-F0-9]{6}-)/,'').replace(/[-\s]/g,'').toUpperCase()
+  if(!/^[A-F0-9]{30}$/.test(code))throw Error('请输入完整的激活码，共 5 组，每组 6 位。')
+  id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(code))),n=>n.toString(16).padStart(2,'0')).join('')
+ }
+ if(!id)throw Error('请先在上方输入原激活码。')
+ return {id,code}
+}
+const pub=async k=>b64(await crypto.subtle.exportKey('raw',k.publicKey))
+async function proof(action,id,code){
+ const device=await pub(keys),time=Date.now()+offset
+ const label=(/Android/.test(navigator.userAgent)?'安卓':/iPhone|iPad/.test(navigator.userAgent)?'iOS':/Windows/.test(navigator.userAgent)?'Windows':/Mac/.test(navigator.userAgent)?'Mac':'其他')+' · '+(/Edg/.test(navigator.userAgent)?'Edge':/Firefox/.test(navigator.userAgent)?'Firefox':/Chrome|CriOS/.test(navigator.userAgent)?'Chrome':/Safari/.test(navigator.userAgent)?'Safari':'浏览器')
+ const p={action,id,device,time,code,label},parts=[action,id,device,time]
+ if(['ticket','enroll','assist'].includes(action)){
+  p.wrap=await pub(wrap);parts.push(p.wrap,label)
+ }
+ p.signature=b64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},keys.privateKey,enc.encode(parts.join(':'))))
+ return p
+}
+
+async function timed(url,opts,ms){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),ms)
+ try{return await fetch(url,{...opts,signal:ctl.signal})}finally{clearTimeout(timer)}
+}
+
+async function verify(id,code,load=false){
+ let last
+ for(const url of endpoints){
+  try{
+   const clock=await timed(url+'/time',{cache:'no-store',credentials:'omit'},65000)
+   const now=(await clock.json()).time
+   if(!Number.isFinite(now))continue
+   offset=now-Date.now()
+   const body=await proof(code?'bind':'check',id,code)
+   const r=await timed(url+'/access',{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({...body,load})},18000)
+   const d=await r.json()
+   if(r.status===403&&d.error)throw Object.assign(new Error(d.error),{denied:true})
+   if(!r.ok||![1,2].includes(d.slot))continue
+   return d
+  }catch(e){if(e.denied)throw e;last=e}
+ }
+ throw Error('暂时无法连接验证服务，请稍后重试。')
+}
+async function start(v){
+ el('submit').disabled=true;msg('正在验证…')
+ try{
+ if(!window.DecompressionStream||!crypto.subtle||!window.indexedDB)throw Error('请使用新版系统浏览器打开。')
+ const {id,code}=await identity(v)
+ const info=await verify(id,code,true)
+ localStorage.setItem(storage,id)
+ window.mechanicsGrant=info
+ window.mechanicsCheck=async()=>{try{return Object.assign(info,await verify(id))}catch(e){if(e.denied)localStorage.removeItem(storage);throw e}}
+ const html=info.page;delete info.page
+ window.onhashchange=null;document.open();document.write("\u003c!doctype html>\u003chtml lang=\"zh-CN\">\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\u003ctitle>断裂与断口 · 材料力学实验室\u003c/title>\n\u003cstyle>\n*{box-sizing:border-box}body{background:#eff3f8;margin:0;color:#172e47;font:16px/1.65 \"Microsoft YaHei\",sans-serif}main{width:min(1200px,94%);margin:24px auto}header,nav,.row{display:flex;align-items:center;gap:10px}header{justify-content:space-between}b{color:#1565c0}a{color:#1859a8;text-decoration:none}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:21px}button{font:inherit;border:1px solid #cfdaeb;color:inherit;background:white;padding:9px 15px;border-radius:10px;cursor:pointer}button:hover{border-color:#377adc}.on,#play{color:white;background:#195aca;border-color:#195aca}nav{margin:20px 0}nav button{flex:1;font-weight:bold}section{display:grid;grid-template-columns:1.8fr 1fr;gap:16px}article,aside{background:white;border:1px solid #dbe5f2;border-radius:18px;overflow:hidden;min-width:0}.stage{position:relative;background:radial-gradient(#203e5c,#0b1e33);color:white}.stage canvas{width:100%;height:clamp(300px,35vw,440px);display:block;touch-action:none}.stage .row{position:absolute;inset:14px 16px auto;justify-content:space-between;font-size:14px}.stage button{background:#ffffff15;border-color:#ffffff44;padding:5px 10px}.stage small{position:absolute;bottom:12px;left:16px;color:#bad3ef;pointer-events:none}.panel,aside{padding:20px}.row{flex-wrap:wrap}input{width:100%;accent-color:#165aca;margin:18px 0}#steps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#steps button{padding:7px 1px;font-size:14px}aside canvas{display:block;width:100%;height:218px;background:#eff5fc;border-radius:12px;margin:10px 0}aside p{margin-top:8px}#tip{padding:12px;border-left:3px solid #2c68ca;background:#f3f7ff;font-size:14px}footer{padding:16px 0;color:#58718a;font-size:13px} @media(max-width:850px){section{grid-template-columns:1fr}main{margin:12px auto}nav button,button{font-size:14px;padding:9px 6px}h1{font-size:18px}nav{margin:12px 0}aside,.panel{padding:12px}.stage canvas{height:265px}#steps button{font-size:12px}}\n\u003c/style>\n\u003cmain>\u003cheader>\u003ch1>材料力学 · 断裂与断口\u003c/h1>\u003ca href=\"practice.html\">返回刷题 ↗\u003c/a>\u003c/header>\u003cnav>\u003c/nav>\n\u003csection>\u003carticle>\u003cdiv class=\"stage\">\u003ccanvas id=\"model\">\u003c/canvas>\u003cdiv class=\"row\">\u003cspan id=\"load\">\u003c/span>\u003cbutton id=\"reset\">重置视角\u003c/button>\u003c/div>\u003csmall>拖动旋转试样　·　橙色表示裂纹或损伤\u003c/small>\u003c/div>\u003cdiv class=\"panel\">\u003cdiv class=\"row\">\u003cbutton id=\"play\">▶ 播放\u003c/button>\u003cbutton id=\"prev\">上一步\u003c/button>\u003cbutton id=\"next\">下一步\u003c/button>\u003cbutton id=\"end\">看断口\u003c/button>\u003cb id=\"num\">\u003c/b>\u003c/div>\u003cinput type=\"range\" min=\"0\" max=\"1000\" value=\"0\" aria-label=\"过程进度\">\u003cdiv id=\"steps\">\u003c/div>\u003cp id=\"desc\" style=\"margin-top:14px\">\u003c/p>\u003c/div>\u003c/article>\n\u003caside>\u003cb>从轴向看 · 断面示意\u003c/b>\u003ccanvas id=\"face\">\u003c/canvas>\u003ch2>\u003c/h2>\u003cp id=\"ex\">\u003c/p>\u003cp id=\"tip\">\u003c/p>\u003c/aside>\u003c/section>\u003cfooter>\u003c/footer>\u003c/main>\n\u003cscript>\nconst $=s=>document.querySelector(s),data=[\n['韧性断裂','轴向拉伸','第 149 页','断前明显变细是宏观线索。微孔聚合会留下韧窝，单个韧窝需在显微镜下观察。',[\n['均匀伸长','沿轴向慢慢拉，标距内大致均匀地变长、变细。','此时看不到明显的局部缩颈。圆圈代表试样中部的截面。'],\n['局部颈缩','塑性变形开始集中到一小段。中间越细，同样的拉力分摊到的面积就越小。','夹杂物与基体可能分离，形成微孔。图中把很小的孔放大了。'],\n['微孔聚合','微孔逐渐长大，孔之间剩下的金属被拉薄并撕开，形成内部裂纹。','裂纹从中心向外扩展。外表仍有一圈材料连着，所以表面可能还看不见裂缝。'],\n['杯锥断口','最后一圈材料沿斜面剪断。一侧凹下去像杯，另一侧凸起来像锥，转动试样看它们的轮廓。','典型低碳钢圆棒断口中，中心纤维区较粗糙，外缘有倾斜的剪切唇。']]],\n['脆性解理','轴向拉伸','第 136、147 页','解理是沿特定晶面分离的一种脆性断裂。宏观看断前塑性变形，微观看解理台阶和河流花样。',[\n['缺陷受力','试样上缘有小缺陷。拉力与预期断面垂直，缺陷两侧被拉开。','上缘的小缺口是本例的起裂位置。'],\n['尖端集中','尖锐缺陷使附近的应力远高于截面平均值。试样整体几乎没有变细。','裂纹尖端附近的局部应力达到条件后，晶体可沿特定晶面分离。'],\n['快速扩展','裂纹沿一个个晶粒中的解理面快速通过。这里用慢放展示，实际扩展可非常快。','不同晶粒取向不同，局部解理面不在同一高度，相邻台阶汇合可形成河流花样。'],\n['近似平断','断口大致垂直于拉伸方向，断口附近没有明显颈缩。','小平面代表不同取向的解理面。亮暗来自倾斜方向不同，不能单靠颜色判定断裂类型。']]],\n['疲劳断裂','循环拉伸','第 189–191、196 页','宏观贝纹线记录扩展前沿的变化，一条线不等于一次循环。微观疲劳辉纹和宏观贝纹线尺度不同。',[\n['反复加载','反复拉伸、卸载，局部会发生反复滑移。即使名义应力低于屈服强度，也可能逐步积累损伤。','先看上缘。表面粗糙处或缺口处常成为疲劳源。'],\n['表面萌生','局部反复滑移可在表面形成挤出与侵入，侵入处容易萌生微裂纹。','图中选取单个表面疲劳源。裂纹从这里逐步向内推进。'],\n['稳定扩展','每一轮循环都可能让裂纹前进一点。裂纹越长，剩下承载的面积越小。','同一疲劳源周围的弧线示意不同时期的裂纹前沿。扩展区通常比瞬断区平滑。'],\n['剩余瞬断','剩余截面已经承受不了最大载荷，最后一块材料突然断开。','从疲劳源沿弧线向外看，较平滑的区域是扩展区，最远端较粗糙的区域是瞬断区。']]]]\nlet m=Number(location.hash.slice(1))||0;if(!data[m])m=0\nlet t=0,angle=.43,tilt=.12,playing=false,last=0\nconst clamp=x=>Math.min(1,Math.max(0,x)),ramp=(a,b)=>clamp((t-a)/(b-a)),C=Math.cos,S=Math.sin,pi=Math.PI\nfunction ctx(id){let c=$(id),w=c.clientWidth,h=c.clientHeight,r=Math.min(2,devicePixelRatio);if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=w*r;c.height=h*r}let g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return [g,w,h]}\nfunction poly(g,p,c){g.beginPath();for(let [x,y] of p)g.lineTo(x,y);g.closePath();g.fillStyle=g.strokeStyle=c;g.lineWidth=.7;g.fill();g.stroke()}\nfunction render(){\nlet [g,w,h]=ctx('#model'),scale=Math.min(w/8,h/4.5),neck=m?0:ramp(.19,.7),gap=ramp(.755,.98),stretch=m===0?.34*ramp(0,.65):m===2?.038*(1-C(90*t))*(1-gap):.04*t\nfunction proj(x,y,z){let a=x*C(angle)-z*S(angle),b=x*S(angle)+z*C(angle);return [w/2+scale*a,h/2+scale*(y*C(tilt)+b*S(tilt)),b*C(tilt)-y*S(tilt)]}\nlet faces=[],add=(p,c)=>faces.push([p.reduce((s,a)=>s+a[2],0)/p.length,p,c])\nfor(let side of [-1,1]){\n function point(u,a,r=1){let rad=r*(1-.045*stretch-.39*neck*Math.exp(-18*u*u)),cut=m===0?.49*neck*Math.max(0,1-r*1.6):m===1?.04*S(7*a)*r*gap:.02*C(13*a)*gap\n let x=side*(gap*.64+u*(2.28+stretch))+cut*(1-u)\n if(m===1&&u===0&&S(a)\u003c-.91)x+=side*.09\n return proj(x,rad*S(a),rad*C(a))}\n for(let k=0;k\u003c48;k++){let a=k*pi/24,b=a+pi/24,z=C(a+.065)*C(angle)*C(tilt)-S(a+.065)*S(tilt),light=41-18*S(a)+22*Math.pow(Math.max(0,C(a+.78)),13)\n if(z>-.6)for(let n=0;n\u003c13;n++){let u=n/13,v=(n+1)/13;add([point(u,a),point(v,a),point(v,b),point(u,b)],'hsl(208 24% '+(light+6*neck*Math.exp(-25*u*u))+'%)')}\n let cap=side*S(angle)>0?1:0\n for(let n=0;n\u003c5;n++){let r=n/5,s=(n+1)/5\n let color=cap?'#a4b8ce':m===2&&s*S(a)>.37?'#886354':'hsl(211 18% '+(m===0&&n>2?51+22*S(a):m===1?52+17*C(k*36+n*4):63+7*C(k*17+n*9))+'%)'\n add([point(cap,a,r),point(cap,a,s),point(cap,b,s),point(cap,b,r)],color)}\n }\n}\nfaces.sort((a,b)=>a[0]-b[0]).forEach(([,p,c])=>poly(g,p,c))\nif(t\u003c.8){for(let d of [-1,1]){let a=proj(2.78*d,0,0),b=proj(d*(3.64-(m===2?.24*C(90*t):0)),0,0);g.strokeStyle='#7fdbff';g.lineWidth=3;g.beginPath();g.moveTo(...a.slice(0,2));g.lineTo(...b.slice(0,2));g.stroke();poly(g,[[b[0],b[1]],[b[0]-d*10,b[1]-6],[b[0]-d*10,b[1]+6]],'#7fdbff')}}\nif(m&&t\u003c.815){let f=ramp(.22,.8);g.strokeStyle='#ff9251';g.lineWidth=3;g.beginPath();for(let k=0;k\u003c=35;k++){let a=-pi/2+(.13+2.94*f)*k/35;g.lineTo(...proj(.025*S(k*3),S(a),C(a)).slice(0,2))}g.stroke()}\nface();let j=Math.floor(Math.min(.999,t)*4),d=data[m],s=d[4][j]\nif($('#desc').textContent!==s[1]){$('#desc').textContent=s[1];$('h2').textContent=s[0];$('#ex').textContent=s[2];$('#num').textContent='第 '+(j+1)+' 步';document.querySelectorAll('#steps button').forEach((b,i)=>b.classList.toggle('on',i===j))}\n$('input').value=t*1000;$('#play').textContent=playing?'Ⅱ 暂停':t===1?'↻ 重播':'▶ 播放'\n}\n\r\nfunction face(){let [g,w,h]=ctx('#face'),r=Math.min(85,w*.235)*(m?1:1-.18*ramp(.2,.65)),x=w*.37,y=h/2\ng.translate(x,y);function circle(x,y,r,c){g.beginPath();g.arc(x,y,r,0,pi*2);g.fillStyle=c;g.fill()}\ng.save();circle(0,0,r,'#a9bfd5');g.clip();let f=ramp(.22,.79)\nif(!m){for(let i=1;i\u003c=70;i++)circle(r*.72*S(17*i)*C(i),r*.7*S(17*i)*S(i),r*.112*f*(.5+Math.abs(C(i*31))),'#633e30')\nif(t>.53){circle(0,0,r*.79*ramp(.53,.78),'#566578');for(let i=0;i\u003c320;i++){let a=i*9,l=r*.77*ramp(.53,.78)*S(17*i);circle(l*C(a),l*S(a),1.4,'#34465d')}}\nif(t>.75){g.strokeStyle='#df8048';g.lineWidth=r*.14;g.beginPath();g.arc(0,0,r*.93,0,2*pi);g.stroke()}}\nif(m===1){g.beginPath();g.rect(-r,-r,2*r,r*(.09+1.92*f));g.clip();for(let a=-6;a\u003c6;a++)for(let b=-6;b\u003c6;b++){let u=r/5,x=u*a,y=u*b;poly(g,[[x,y],[x+u,y],[x+u,y+u],[x,y+u]],'hsl(210 18% '+(55+20*C(a*31+b*17))+'%)');poly(g,[[x,y],[x+u,y+u],[x,y+u]],'hsl(210 22% '+(50+20*C(a*3+b))+'%)')}g.fillStyle='#f87536';g.fillRect(-r,-r+r*(.09+1.92*f)-3,2*r,3)}\nif(m===2){if(t>=.79){circle(0,0,r,'#a06042');for(let i=1;i\u003c520;i++)circle(r*S(i*34),r*C(i*11),1.6,'#754a35')}\ncircle(0,-r,r*1.45*f,'#617993');for(let k=.16;k\u003c1.45*f;k+=.16){g.strokeStyle='#c5d8eb';g.lineWidth=2;g.beginPath();g.arc(0,-r,k*r,0,pi);g.stroke()}if(t>.2)circle(0,-r+4,5,'#ff8b3c')}\ng.restore()\nfunction call(a,b,s,dy){let u=w*.31;g.strokeStyle='#233e62';g.lineWidth=1;g.beginPath();g.moveTo(a*r,b*r);g.lineTo(u,dy);g.lineTo(u+7,dy);g.stroke();circle(a*r,b*r,3,'#ffac57');g.fillStyle='#18385b';g.font='bold 13px Microsoft YaHei';g.fillText(s,u+10,dy+4)}\nif(t\u003c.25)call(0,m?-.94:0,m?'表面缺陷':'中心',-45)\nelse if(!m){call(0,0,t\u003c.55?'微孔':'纤维区',-24);if(t>.75)call(.68,.64,'剪切唇',60)}\nelse if(m===1)call(0,-.92+1.9*f,t\u003c.79?'裂纹前沿':'解理面',0)\nelse{call(0,-.93,'疲劳源',-75);if(t>.5)call(0,-.38,'扩展区',-12);if(t>.79)call(0,.72,'瞬断区',67)}\n}\nfunction seek(v){playing=false;t=clamp(v);render()}\nfunction tick(now){if(!playing)return;t=clamp(t+Math.min(80,now-last)/18000);last=now;if(t>=1)playing=false;render();if(playing)requestAnimationFrame(tick)}\nfunction select(i){m=i;let d=data[m];$('#load').textContent=d[1]+' · '+d[0];$('#tip').textContent=d[3];$('footer').textContent='复习对照 · 《材料的力学性能》'+d[2]+'　｜　示意模型，孔洞与裂纹放大，时间与实际断裂速度不成比例。';document.querySelectorAll('nav button').forEach((a,k)=>a.classList.toggle('on',m===k));$('#steps').innerHTML=d[4].map((s,k)=>'\u003cbutton onclick=\"seek('+(k===3?1:k*.25+.12)+')\">'+s[0]+'\u003c/button>').join('');seek(0)}\n$('nav').innerHTML=data.map((d,i)=>'\u003cbutton onclick=\"select('+i+')\">'+d[0]+'\u003c/button>').join('')\n$('#play').onclick=()=>{if(playing){seek(t);return}if(t===1)t=0;playing=true;last=performance.now();requestAnimationFrame(tick)}\n$('#next').onclick=()=>{let n=Math.floor(t*4)+1;seek(n>=3?1:n*.25+.12)}\n$('#prev').onclick=()=>seek(Math.max(0,Math.min(3,Math.floor(t*4))-1)*.25+.12)\n$('#end').onclick=()=>{angle=.81;seek(1)};$('input').oninput=e=>seek(e.target.value/1000)\n$('#reset').onclick=()=>{angle=.43;tilt=.12;render()}\nlet cv=$('#model');cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY;cv.onpointermove=a=>{angle=Math.min(1.26,Math.max(-1.26,angle+(a.clientX-x)*.009));tilt=Math.max(-.75,Math.min(.75,tilt+(a.clientY-y)*.009));x=a.clientX;y=a.clientY;render()}};cv.onlostpointercapture=()=>cv.onpointermove=null;onresize=render;select(m)\n\u003c/script>\u003c/html>\r\n");document.close()
+ }catch(e){msg(e.message);el('submit').disabled=false}
+}
+const report=e=>msg(e.message)
+async function request(body){
+ const r=await timed(endpoints[0]+'/access',{method:'POST',credentials:'omit',cache:'no-store',body:JSON.stringify(body)},65000)
+ const d=await r.json();if(!r.ok)throw Error(d.error||'服务暂不可用');return d
+}
+function manage(task,fields={}){return request({action:'admin',owner,task,...fields})}
+function node(name,text,parent){let out=document.createElement(name);out.textContent=text;parent.appendChild(out);return out}
+async function showList(){
+ const data=await manage('list')
+ el('gate').hidden=true;el('tools').hidden=false;el('manager').replaceChildren();msg('')
+ el('intro').textContent='解绑可释放一个名额。停用或解绑在下次联网验证时生效，新码请及时保存。'
+ const groups=new Map()
+ for(const row of data.rows){if(!groups.has(row.id))groups.set(row.id,[]);if(row.slot)groups.get(row.id).push(row)}
+ for(const row of data.rows){
+  const {id,label,blocked}=row,items=groups.get(id)
+  if(!items)continue
+  groups.delete(id)
+  const box=node('article','',el('manager')),line=node('div','',box)
+  node('b','编号 '+label+' · '+(blocked?'已停用':'已绑定 '+items.length+' 台'),line)
+  const action=(title,task,fields,holder)=>{node('button',title,holder).onclick=async()=>{
+   if(!confirm('确认'+title+'？'))return
+   try{await manage(task,{id,...fields});await showList()}catch(e){alert(e.message)}
+  }}
+  action(blocked?'启用':'停用',blocked?'enable':'block',{},line)
+  for(const d of items){
+   const r=node('div','',box)
+   node('span',d.slot+'　'+d.nickname+'　'+(d.created?new Date(d.created).toLocaleDateString('zh-CN'):''),r)
+   action('解绑终端 '+d.slot,'remove',{device:d.device,slot:d.slot},r)
+  }
+ }
+}
+el('gate').onsubmit=async e=>{e.preventDefault();const v=el('value').value.trim();if(!v)return
+ if(!admin)return start(v)
+ owner=v;el('value').value=''
+ try{await showList()}catch(e){owner='';report(e)}
+}
+if(admin){
+ el('heading').textContent='终端管理';el('intro').textContent='使用私人授权清单中的管理密钥查看绑定。'
+ el('prompt').textContent='管理密钥';el('value').type='password';el('value').placeholder='输入管理密钥';el('submit').textContent='进入管理'
+ el('foot').innerHTML='<a href="#">退出管理，返回刷题</a>'
+ el('refresh').onclick=()=>showList().catch(report);el('issue').onclick=async()=>{
+  if(el('newcode').textContent&&!confirm('上一个激活码已保存好了吗？'))return
+  try{const data=await manage('create');el('newcode').textContent='请保存新码，编号是末 6 位。 '+data.issued;await showList()}catch(e){report(e)}
+ }
+}else{
+ try{if(localStorage.getItem(storage))await start()}catch{msg('请允许保存站点数据。')}
+}
+})()
+</script></body></html>
